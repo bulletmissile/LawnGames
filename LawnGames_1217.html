@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#16a34a">
+  <title>Lawn Games Tracker</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; overscroll-behavior: none; }
+    html, body, #root { height: 100%; }
+    button { font-family: inherit; border: none; cursor: pointer; }
+    input { font-family: inherit; border: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    const { useState, createElement: h } = React;
+
+    const games = [
+      { name: 'Cornhole', winScore: 21, icon: '🌽' },
+      { name: 'Darts', winScore: 301, icon: '🎯' },
+      { name: 'Bocce Ball', winScore: 12, icon: '🔴' },
+      { name: 'Ladder Toss', winScore: 21, icon: '🪜' },
+      { name: 'Ping-Pong', winScore: 21, icon: '🏓' },
+      { name: 'Holy Board', winScore: 21, icon: '⭕' },
+      { name: 'Archery', winScore: 30, icon: '🏹' },
+      { name: 'Custom Game', winScore: 21, icon: '⭐' },
+    ];
+
+    const styles = {
+      screenGreen: {
+        minHeight: '100vh',
+        background: 'linear-gradient(to bottom, #16a34a, #166534)',
+        padding: '16px'
+      },
+      screenWinner: {
+        minHeight: '100vh',
+        background: 'linear-gradient(to bottom, #facc15, #f97316)',
+        padding: '16px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      },
+      container: {
+        maxWidth: '448px',
+        margin: '0 auto'
+      },
+      headerSection: {
+        textAlign: 'center',
+        marginBottom: '32px',
+        paddingTop: '32px'
+      },
+      title: {
+        fontSize: '2.25rem',
+        fontWeight: 'bold',
+        color: 'white',
+        marginBottom: '8px'
+      },
+      subtitle: {
+        color: '#bbf7d0'
+      },
+      gameGrid: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, 1fr)',
+        gap: '16px'
+      },
+      gameButton: {
+        background: 'white',
+        borderRadius: '16px',
+        padding: '24px',
+        boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)',
+        transition: 'all 0.2s',
+        textAlign: 'center'
+      },
+      gameIcon: {
+        fontSize: '2.25rem',
+        marginBottom: '8px'
+      },
+      gameName: {
+        fontWeight: '600',
+        color: '#1f2937'
+      },
+      gameScore: {
+        fontSize: '0.875rem',
+        color: '#6b7280'
+      },
+      winnerIcon: {
+        fontSize: '6rem',
+        marginBottom: '16px'
+      },
+      winnerTitle: {
+        fontSize: '2.25rem',
+        fontWeight: 'bold',
+        color: 'white',
+        marginBottom: '8px'
+      },
+      winnerName: {
+        fontSize: '1.5rem',
+        color: 'white',
+        marginBottom: '32px'
+      },
+      winnerScore: {
+        color: 'white',
+        fontSize: '1.25rem',
+        marginBottom: '32px'
+      },
+      btnWhite: {
+        width: '100%',
+        background: 'white',
+        color: '#ea580c',
+        fontWeight: 'bold',
+        padding: '16px 32px',
+        borderRadius: '9999px',
+        fontSize: '1.25rem',
+        boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)',
+        marginBottom: '16px'
+      },
+      btnOrange: {
+        width: '100%',
+        background: '#ea580c',
+        color: 'white',
+        fontWeight: 'bold',
+        padding: '16px 32px',
+        borderRadius: '9999px',
+        fontSize: '1.25rem',
+        boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)'
+      },
+      header: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: '16px'
+      },
+      backBtn: {
+        color: 'white',
+        fontSize: '1.5rem',
+        padding: '8px',
+        background: 'transparent'
+      },
+      headerCenter: {
+        textAlign: 'center'
+      },
+      headerIcon: {
+        fontSize: '1.5rem',
+        marginRight: '8px'
+      },
+      headerName: {
+        color: 'white',
+        fontWeight: 'bold',
+        fontSize: '1.25rem'
+      },
+      resetBtn: {
+        color: 'white',
+        fontSize: '0.875rem',
+        background: '#15803d',
+        padding: '4px 12px',
+        borderRadius: '9999px'
+      },
+      winScoreBar: {
+        background: '#15803d',
+        borderRadius: '12px',
+        padding: '12px',
+        marginBottom: '16px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '16px'
+      },
+      winScoreLabel: {
+        color: '#bbf7d0',
+        fontSize: '0.875rem'
+      },
+      winScoreBtn: {
+        color: 'white',
+        background: '#16a34a',
+        width: '32px',
+        height: '32px',
+        borderRadius: '50%',
+        fontSize: '1.25rem',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      },
+      winScoreNum: {
+        color: 'white',
+        fontWeight: 'bold',
+        fontSize: '1.25rem',
+        width: '48px',
+        textAlign: 'center'
+      },
+      scoreGrid: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, 1fr)',
+        gap: '16px',
+        marginBottom: '16px'
+      },
+      playerCard: (color) => ({
+        background: color === 'blue' ? '#3b82f6' : '#ef4444',
+        borderRadius: '16px',
+        padding: '16px',
+        boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)'
+      }),
+      playerInput: (color) => ({
+        width: '100%',
+        background: color === 'blue' ? '#60a5fa' : '#f87171',
+        color: 'white',
+        fontWeight: 'bold',
+        textAlign: 'center',
+        borderRadius: '4px',
+        padding: '4px 8px',
+        marginBottom: '8px',
+        outline: 'none',
+        fontSize: '1rem'
+      }),
+      playerNameBtn: {
+        width: '100%',
+        color: 'white',
+        fontWeight: 'bold',
+        fontSize: '1.125rem',
+        marginBottom: '8px',
+        background: 'transparent',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap'
+      },
+      bigScore: {
+        fontSize: '3.75rem',
+        fontWeight: 'bold',
+        color: 'white',
+        textAlign: 'center',
+        marginBottom: '16px'
+      },
+      pointsGrid: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: '8px'
+      },
+      pointBtn: (color) => ({
+        background: color === 'blue' ? '#60a5fa' : '#f87171',
+        color: 'white',
+        fontWeight: 'bold',
+        padding: '12px',
+        borderRadius: '12px',
+        fontSize: '1.125rem'
+      }),
+      minusBtn: (color) => ({
+        width: '100%',
+        marginTop: '8px',
+        background: color === 'blue' ? '#1d4ed8' : '#b91c1c',
+        color: color === 'blue' ? '#bfdbfe' : '#fecaca',
+        fontWeight: 'bold',
+        padding: '8px',
+        borderRadius: '12px'
+      }),
+      undoBtn: (enabled) => ({
+        width: '100%',
+        padding: '16px',
+        borderRadius: '12px',
+        fontWeight: 'bold',
+        fontSize: '1.125rem',
+        background: enabled ? 'white' : '#15803d',
+        color: enabled ? '#15803d' : '#166534',
+        boxShadow: enabled ? '0 10px 15px -3px rgba(0,0,0,0.1)' : 'none'
+      }),
+      progressContainer: {
+        marginTop: '16px',
+        background: '#15803d',
+        borderRadius: '9999px',
+        height: '16px',
+        overflow: 'hidden'
+      },
+      progressInner: {
+        height: '100%',
+        display: 'flex'
+      },
+      progressBlue: (pct) => ({
+        background: '#3b82f6',
+        transition: 'all 0.3s',
+        width: pct + '%'
+      }),
+      progressGrow: {
+        flexGrow: 1
+      },
+      progressRed: (pct) => ({
+        background: '#ef4444',
+        transition: 'all 0.3s',
+        width: pct + '%'
+      }),
+      progressLabels: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        color: '#bbf7d0',
+        fontSize: '0.75rem',
+        marginTop: '4px'
+      }
+    };
+
+    function LawnGamesTracker() {
+      const [selectedGame, setSelectedGame] = useState(null);
+      const [player1Name, setPlayer1Name] = useState('Player 1');
+      const [player2Name, setPlayer2Name] = useState('Player 2');
+      const [player1Score, setPlayer1Score] = useState(0);
+      const [player2Score, setPlayer2Score] = useState(0);
+      const [winScore, setWinScore] = useState(21);
+      const [winner, setWinner] = useState(null);
+      const [history, setHistory] = useState([]);
+      const [editingName, setEditingName] = useState(null);
+
+      const selectGame = (game) => {
+        setSelectedGame(game);
+        setWinScore(game.winScore);
+        resetGame();
+      };
+
+      const addPoints = (player, points) => {
+        if (winner) return;
+        let newScore;
+        if (player === 1) {
+          newScore = Math.max(0, player1Score + points);
+          setPlayer1Score(newScore);
+          setHistory([...history, { player: 1, points, newScore }]);
+          if (newScore >= winScore) setWinner(player1Name);
+        } else {
+          newScore = Math.max(0, player2Score + points);
+          setPlayer2Score(newScore);
+          setHistory([...history, { player: 2, points, newScore }]);
+          if (newScore >= winScore) setWinner(player2Name);
+        }
+      };
+
+      const undoLast = () => {
+        if (history.length === 0) return;
+        const lastAction = history[history.length - 1];
+        if (lastAction.player === 1) {
+          setPlayer1Score(lastAction.newScore - lastAction.points);
+        } else {
+          setPlayer2Score(lastAction.newScore - lastAction.points);
+        }
+        setHistory(history.slice(0, -1));
+        setWinner(null);
+      };
+
+      const resetGame = () => {
+        setPlayer1Score(0);
+        setPlayer2Score(0);
+        setWinner(null);
+        setHistory([]);
+      };
+
+      const goBack = () => {
+        setSelectedGame(null);
+        resetGame();
+      };
+
+      // Game Selection Screen
+      if (!selectedGame) {
+        return h('div', { style: styles.screenGreen },
+          h('div', { style: styles.container },
+            h('div', { style: styles.headerSection },
+              h('h1', { style: styles.title }, '🌿 Lawn Games'),
+              h('p', { style: styles.subtitle }, 'Select a game to start tracking')
+            ),
+            h('div', { style: styles.gameGrid },
+              games.map((game) =>
+                h('button', {
+                  key: game.name,
+                  onClick: () => selectGame(game),
+                  style: styles.gameButton
+                },
+                  h('div', { style: styles.gameIcon }, game.icon),
+                  h('div', { style: styles.gameName }, game.name),
+                  h('div', { style: styles.gameScore }, 'First to ' + game.winScore)
+                )
+              )
+            )
+          )
+        );
+      }
+
+      // Winner Screen
+      if (winner) {
+        return h('div', { style: styles.screenWinner },
+          h('div', { style: { textAlign: 'center' } },
+            h('div', { style: styles.winnerIcon }, '🏆'),
+            h('h1', { style: styles.winnerTitle }, 'Winner!'),
+            h('p', { style: styles.winnerName }, winner),
+            h('div', { style: styles.winnerScore }, player1Score + ' - ' + player2Score),
+            h('button', { onClick: resetGame, style: styles.btnWhite }, 'Play Again'),
+            h('button', { onClick: goBack, style: styles.btnOrange }, 'Change Game')
+          )
+        );
+      }
+
+      // Game Play Screen
+      const p1Pct = (player1Score / winScore) * 50;
+      const p2Pct = (player2Score / winScore) * 50;
+
+      return h('div', { style: styles.screenGreen },
+        h('div', { style: styles.container },
+          // Header
+          h('div', { style: styles.header },
+            h('button', { onClick: goBack, style: styles.backBtn }, '←'),
+            h('div', { style: styles.headerCenter },
+              h('span', { style: styles.headerIcon }, selectedGame.icon),
+              h('span', { style: styles.headerName }, selectedGame.name)
+            ),
+            h('button', { onClick: resetGame, style: styles.resetBtn }, 'Reset')
+          ),
+
+          // Win Score Setting
+          h('div', { style: styles.winScoreBar },
+            h('span', { style: styles.winScoreLabel }, 'Playing to:'),
+            h('button', { onClick: () => setWinScore(Math.max(1, winScore - 1)), style: styles.winScoreBtn }, '-'),
+            h('span', { style: styles.winScoreNum }, winScore),
+            h('button', { onClick: () => setWinScore(winScore + 1), style: styles.winScoreBtn }, '+')
+          ),
+
+          // Score Cards
+          h('div', { style: styles.scoreGrid },
+            // Player 1
+            h('div', { style: styles.playerCard('blue') },
+              editingName === 1
+                ? h('input', {
+                    type: 'text',
+                    value: player1Name,
+                    onChange: (e) => setPlayer1Name(e.target.value),
+                    onBlur: () => setEditingName(null),
+                    onKeyDown: (e) => e.key === 'Enter' && setEditingName(null),
+                    autoFocus: true,
+                    style: styles.playerInput('blue')
+                  })
+                : h('button', { onClick: () => setEditingName(1), style: styles.playerNameBtn }, player1Name + ' ✏️'),
+              h('div', { style: styles.bigScore }, player1Score),
+              h('div', { style: styles.pointsGrid },
+                [1, 2, 3].map((pts) =>
+                  h('button', { key: pts, onClick: () => addPoints(1, pts), style: styles.pointBtn('blue') }, '+' + pts)
+                )
+              ),
+              h('button', { onClick: () => addPoints(1, -1), style: styles.minusBtn('blue') }, '-1')
+            ),
+
+            // Player 2
+            h('div', { style: styles.playerCard('red') },
+              editingName === 2
+                ? h('input', {
+                    type: 'text',
+                    value: player2Name,
+                    onChange: (e) => setPlayer2Name(e.target.value),
+                    onBlur: () => setEditingName(null),
+                    onKeyDown: (e) => e.key === 'Enter' && setEditingName(null),
+                    autoFocus: true,
+                    style: styles.playerInput('red')
+                  })
+                : h('button', { onClick: () => setEditingName(2), style: styles.playerNameBtn }, player2Name + ' ✏️'),
+              h('div', { style: styles.bigScore }, player2Score),
+              h('div', { style: styles.pointsGrid },
+                [1, 2, 3].map((pts) =>
+                  h('button', { key: pts, onClick: () => addPoints(2, pts), style: styles.pointBtn('red') }, '+' + pts)
+                )
+              ),
+              h('button', { onClick: () => addPoints(2, -1), style: styles.minusBtn('red') }, '-1')
+            )
+          ),
+
+          // Undo Button
+          h('button', { onClick: undoLast, disabled: history.length === 0, style: styles.undoBtn(history.length > 0) }, '↩️ Undo Last'),
+
+          // Progress Bar
+          h('div', { style: styles.progressContainer },
+            h('div', { style: styles.progressInner },
+              h('div', { style: styles.progressBlue(p1Pct) }),
+              h('div', { style: styles.progressGrow }),
+              h('div', { style: styles.progressRed(p2Pct) })
+            )
+          ),
+          h('div', { style: styles.progressLabels },
+            h('span', null, Math.round((player1Score / winScore) * 100) + '%'),
+            h('span', null, Math.round((player2Score / winScore) * 100) + '%')
+          )
+        )
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(LawnGamesTracker));
+  </script>
+</body>
+</html>
